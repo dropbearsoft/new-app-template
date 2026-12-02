@@ -43,12 +43,42 @@ targets:
       - package: CorePackage
         product: AppCore
 
+  # Hosted unit tests: run on this Mac without a simulator.
+  MyAppTests:
+    type: bundle.unit-test
+    platform: macOS
+    deploymentTarget: "14.0"
+    configFiles:
+      Debug: Config/Tests.xcconfig
+      Release: Config/Tests.xcconfig
+    sources:
+      - Tests/Unit
+    dependencies:
+      - target: MyApp-macOS
+
+  # XCUITest end-to-end flow on the iOS Simulator.
+  MyAppUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    configFiles:
+      Debug: Config/Tests.xcconfig
+      Release: Config/Tests.xcconfig
+    sources:
+      - Tests/UI
+    dependencies:
+      - target: MyApp-iOS
+
 schemes:
   MyApp-iOS:
     shared: true
     build:
       targets:
         MyApp-iOS: all
+    test:
+      gatherCoverageData: true
+      targets:
+        - MyAppUITests
     run:
       config: Debug
     archive:
@@ -58,6 +88,10 @@ schemes:
     build:
       targets:
         MyApp-macOS: all
+    test:
+      gatherCoverageData: true
+      targets:
+        - MyAppTests
     run:
       config: Debug
     archive:

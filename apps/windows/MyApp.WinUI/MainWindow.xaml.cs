@@ -14,6 +14,7 @@ public sealed partial class MainWindow : Window
     {
         ViewModel = viewModel;
         InitializeComponent();
+        Title = ViewModel.WindowTitle;
         Closed += OnClosed;
         ViewModel.Start();
     }

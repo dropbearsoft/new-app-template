@@ -8,5 +8,9 @@
     <string name="label_user">User</string>
     <string name="action_connect">Connect</string>
     <string name="action_disconnect">Disconnect</string>
+    <string name="status_idle">Idle</string>
+    <string name="status_connected">Connected</string>
+    <string name="status_disconnected">Disconnected</string>
+    <string name="busy_indicator">Working</string>
     <string name="error_generic">Something went wrong. Please try again.</string>
 </resources>

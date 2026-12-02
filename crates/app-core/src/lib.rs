@@ -10,6 +10,24 @@
 //! Pure state transitions live in [`state`]; this file only handles locking,
 //! task lifecycle and FFI concerns.
 
+// UniFFI's proc-macros generate the FFI scaffolding without `unsafe` in this
+// crate's own source, so the whole core can forbid it.
+#![forbid(unsafe_code)]
+// Production-only guards; tests may unwrap/expect freely.
+#![cfg_attr(
+    not(test),
+    warn(
+        clippy::unwrap_used,
+        clippy::expect_used,
+        clippy::panic,
+        clippy::todo,
+        clippy::unimplemented,
+        clippy::dbg_macro,
+        clippy::too_many_lines,
+        clippy::cognitive_complexity
+    )
+)]
+
 mod state;
 
 #[cfg(test)]
@@ -40,6 +58,20 @@ pub enum CoreError {
     },
 }
 
+/// Lifecycle state of a session.
+///
+/// A typed code rather than display text: each native UI maps it to its own
+/// localized label, so no user-facing copy lives in the core.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum SessionStatus {
+    /// Engine created but never connected.
+    Idle,
+    /// Connected and receiving heartbeats.
+    Connected,
+    /// Explicitly disconnected by the user.
+    Disconnected,
+}
+
 /// Immutable snapshot of the session, copied by value across the FFI boundary
 /// so native code never shares mutable Rust state.
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
@@ -50,8 +82,8 @@ pub struct SessionSnapshot {
     pub is_connected: bool,
     /// Heartbeats received since the last successful `connect`.
     pub tick_count: u64,
-    /// Short stable status code (see `state::status`).
-    pub status_message: String,
+    /// Lifecycle state; native UIs localize it for display.
+    pub status: SessionStatus,
 }
 
 /// Callback interface implemented by native UI code to receive state pushes.

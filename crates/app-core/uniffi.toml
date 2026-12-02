@@ -4,6 +4,9 @@
 cdylib_name = "app_core"
 
 [bindings.kotlin]
+# Android-aware output: picks android.system.SystemCleaner behind an API-level
+# check (falls back to JNA), which Android lint can verify (NewApi).
+android = true
 package_name = "uniffi.app_core"
 cdylib_name = "app_core"
 

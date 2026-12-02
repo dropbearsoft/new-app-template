@@ -1,0 +1,3 @@
+// Settings for the unit and UI test bundles.
+#include "Shared.xcconfig"
+PRODUCT_BUNDLE_IDENTIFIER = com.example.myapp.tests

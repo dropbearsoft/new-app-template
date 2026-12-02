@@ -1,0 +1,3 @@
+# Size and complexity ceilings for production Rust (see AGENTS.md).
+too-many-lines-threshold = 80
+cognitive-complexity-threshold = 20

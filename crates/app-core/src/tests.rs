@@ -52,7 +52,7 @@ async fn connect_marks_session_connected() {
             user_id: "alice".to_owned(),
             is_connected: true,
             tick_count: 0,
-            status_message: state::status::CONNECTED.to_owned(),
+            status: SessionStatus::Connected,
         }
     );
 }
@@ -125,7 +125,7 @@ async fn disconnect_stops_heartbeat_and_notifies() {
 
     let last = observer.last();
     assert!(!last.is_connected);
-    assert_eq!(last.status_message, state::status::DISCONNECTED);
+    assert_eq!(last.status, SessionStatus::Disconnected);
     assert_eq!(last.tick_count, 1, "final tick count is preserved");
     assert_eq!(
         observer.snapshots().len(),
@@ -194,4 +194,23 @@ fn disconnect_preserves_tick_count() {
 
     assert_eq!(snapshot.tick_count, 1);
     assert!(!snapshot.is_connected);
+}
+
+#[test]
+fn initial_snapshot_is_idle() {
+    let snapshot = state::initial("alice".to_owned());
+
+    assert_eq!(snapshot.status, SessionStatus::Idle);
+    assert!(!snapshot.is_connected);
+}
+
+#[test]
+fn connect_sets_connected_status_and_disconnect_sets_disconnected() {
+    let mut snapshot = state::initial("alice".to_owned());
+
+    state::connect(&mut snapshot).expect("valid user");
+    assert_eq!(snapshot.status, SessionStatus::Connected);
+
+    state::disconnect(&mut snapshot);
+    assert_eq!(snapshot.status, SessionStatus::Disconnected);
 }

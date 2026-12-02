@@ -7,9 +7,6 @@ namespace MyApp.WinUI;
 /// <summary>Application entry point and composition root.</summary>
 public partial class App : Application
 {
-    /// <summary>Placeholder until real authentication exists.</summary>
-    private const string DemoUserId = "demo-user";
-
     /// <summary>Keeps the main window alive for the app's lifetime.</summary>
     private Window? _window;
 
@@ -26,8 +23,10 @@ public partial class App : Application
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         // Captured on the UI thread: the ViewModel marshals Rust callbacks here.
-        var dispatcherQueue = DispatcherQueue.GetForCurrentThread();
-        var viewModel = new MainViewModel(new AppEngine(DemoUserId), DemoUserId, dispatcherQueue);
+        var dispatcher = new DispatcherQueueUiDispatcher(DispatcherQueue.GetForCurrentThread());
+        // Empty in Release builds (see AppConfig).
+        var viewModel = new MainViewModel(
+            new AppEngine(AppConfig.DemoUserId), AppConfig.DemoUserId, dispatcher, new ResourceLocalizer());
         _window = new MainWindow(viewModel);
         _window.Activate();
     }

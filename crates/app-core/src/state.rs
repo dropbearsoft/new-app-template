@@ -3,20 +3,7 @@
 //! Everything here is synchronous, deterministic and free of FFI, locking and
 //! async concerns, so it can be unit-tested directly and reused by any shell.
 
-use crate::{CoreError, SessionSnapshot};
-
-/// Short status codes stored in [`SessionSnapshot::status_message`].
-///
-/// They are stable, English, machine-friendly strings; native UIs may show
-/// them as-is during prototyping or map them to localized text.
-pub(crate) mod status {
-    /// Engine created but never connected.
-    pub(crate) const IDLE: &str = "Idle";
-    /// Connected and receiving heartbeats.
-    pub(crate) const CONNECTED: &str = "Connected";
-    /// Explicitly disconnected by the user.
-    pub(crate) const DISCONNECTED: &str = "Disconnected";
-}
+use crate::{CoreError, SessionSnapshot, SessionStatus};
 
 /// Builds the snapshot for a freshly created, not-yet-connected engine.
 pub(crate) fn initial(user_id: String) -> SessionSnapshot {
@@ -24,7 +11,7 @@ pub(crate) fn initial(user_id: String) -> SessionSnapshot {
         user_id,
         is_connected: false,
         tick_count: 0,
-        status_message: status::IDLE.to_owned(),
+        status: SessionStatus::Idle,
     }
 }
 
@@ -52,7 +39,7 @@ pub(crate) fn connect(snapshot: &mut SessionSnapshot) -> Result<(), CoreError> {
     validate_user_id(&snapshot.user_id)?;
     snapshot.is_connected = true;
     snapshot.tick_count = 0;
-    snapshot.status_message = status::CONNECTED.to_owned();
+    snapshot.status = SessionStatus::Connected;
     Ok(())
 }
 
@@ -72,5 +59,5 @@ pub(crate) fn tick(snapshot: &mut SessionSnapshot) -> bool {
 /// `tick_count` so the UI can still show how long the session lasted.
 pub(crate) fn disconnect(snapshot: &mut SessionSnapshot) {
     snapshot.is_connected = false;
-    snapshot.status_message = status::DISCONNECTED.to_owned();
+    snapshot.status = SessionStatus::Disconnected;
 }

@@ -2,6 +2,7 @@ package com.example.myapp
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -9,8 +10,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import uniffi.app_core.AppEngineInterface
-import uniffi.app_core.CoreException
 import uniffi.app_core.SessionSnapshot
+import uniffi.app_core.SessionStatus
 import uniffi.app_core.StateObserver
 
 /** UI-only state layered on top of the Rust snapshot. */
@@ -38,7 +39,7 @@ class AppViewModel(
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
-        UiState(SessionSnapshot(userId = userId, isConnected = false, tickCount = 0uL, statusMessage = "")),
+        UiState(SessionSnapshot(userId = userId, isConnected = false, tickCount = 0uL, status = SessionStatus.IDLE)),
     )
 
     /** Observable UI state; collect with `collectAsState()`. */
@@ -72,9 +73,12 @@ class AppViewModel(
             val failed = try {
                 action()
                 false
-            } catch (e: CoreException) {
-                // Typed core error: the UI shows generic localized text; details
-                // are developer diagnostics and must not be logged (may hold user data).
+            } catch (e: CancellationException) {
+                throw e // Never swallow cancellation; it must propagate.
+            } catch (e: Exception) {
+                // Typed CoreException or an unexpected internal error from the
+                // bindings: either way the UI shows generic localized text. Details
+                // are diagnostics and must not be logged (may hold user data).
                 true
             }
             _state.update { it.copy(isBusy = false, hasError = failed) }
@@ -92,6 +96,5 @@ class AppViewModel(
             // Free the Rust object deterministically; its Drop aborts any task.
             (engine as? AutoCloseable)?.close()
         }
-        super.onCleared()
     }
 }

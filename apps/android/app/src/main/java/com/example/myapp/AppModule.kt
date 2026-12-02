@@ -8,9 +8,6 @@ import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import uniffi.app_core.AppEngine
 
-/** Placeholder until real authentication exists. */
-private const val DEMO_USER_ID = "demo-user"
-
 /** Qualifier for the process-lifetime scope used for teardown work. */
 val ApplicationScope = named("applicationScope")
 
@@ -27,8 +24,9 @@ val appModule = module {
     // so it must not be a shared singleton.
     viewModel {
         AppViewModel(
-            engine = AppEngine(DEMO_USER_ID),
-            userId = DEMO_USER_ID,
+            // Empty in release builds (see app/build.gradle.kts).
+            engine = AppEngine(BuildConfig.DEMO_USER_ID),
+            userId = BuildConfig.DEMO_USER_ID,
             teardownScope = get(ApplicationScope),
         )
     }

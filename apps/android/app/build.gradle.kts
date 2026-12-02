@@ -18,11 +18,22 @@ android {
         versionName = "0.1.0"
         // Only ABIs produced by `just build-android`.
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
+        debug {
+            // Placeholder identity until real authentication exists. Debug-only:
+            // release gets "", which the Rust core rejects with InvalidInput.
+            // BuildConfigTest asserts this for both variants.
+            buildConfigField("String", "DEMO_USER_ID", "\"demo-user\"")
+            // JaCoCo report: ./gradlew createDebugUnitTestCoverageReport
+            enableUnitTestCoverage = true
+        }
         release {
+            buildConfigField("String", "DEMO_USER_ID", "\"\"")
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
@@ -34,7 +45,16 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    lint {
+        warningsAsErrors = true
+        abortOnError = true
+        checkDependencies = true
+    }
 }
 
 kotlin {
@@ -60,4 +80,13 @@ dependencies {
     // UniFFI Kotlin bindings load the Rust .so through JNA; the AAR variant
     // ships the Android native dispatch libraries.
     implementation(libs.jna) { artifact { type = "aar" } }
+
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    debugImplementation(libs.compose.ui.test.manifest)
 }

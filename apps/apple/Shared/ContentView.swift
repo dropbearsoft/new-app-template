@@ -45,8 +45,10 @@ private struct StatusCard: View {
             .font(.headline)
             .accessibilityIdentifier("connectionState")
 
-            LabeledContent("Status", value: snapshot.statusMessage)
-                .accessibilityIdentifier("statusMessage")
+            LabeledContent("Status") {
+                Text(snapshot.status.localizedLabel)
+            }
+            .accessibilityIdentifier("statusMessage")
 
             LabeledContent("Ticks") {
                 Text(snapshot.tickCount, format: .number)
@@ -65,7 +67,8 @@ private struct StatusCard: View {
     }
 }
 
-/// Connect/Disconnect buttons, disabled while an action is in flight.
+/// Connect/Disconnect buttons, disabled (with a progress indicator) while an
+/// action is in flight.
 private struct ControlButtons: View {
     let viewModel: AppViewModel
 
@@ -84,6 +87,12 @@ private struct ControlButtons: View {
             .buttonStyle(.bordered)
             .disabled(viewModel.isBusy || !viewModel.snapshot.isConnected)
             .accessibilityIdentifier("disconnectButton")
+
+            if viewModel.isBusy {
+                ProgressView()
+                    .accessibilityLabel("Working")
+                    .accessibilityIdentifier("busyIndicator")
+            }
         }
         .controlSize(.large)
     }

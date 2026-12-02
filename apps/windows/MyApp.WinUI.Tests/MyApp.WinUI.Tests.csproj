@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Cross-platform unit tests for the WinUI ViewModel layer: the files below
+       have no WinUI dependency, so they compile and run on any OS
+       (generate the C# bindings first: `just build-windows` or `just bindings-csharp`). -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>MyApp.WinUI.Tests</RootNamespace>
+    <!-- Test names describe behavior; underscores are idiomatic there. -->
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
+    <PackageReference Include="xunit.v3" Version="4.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\MyApp.WinUI\MainViewModel.cs" Link="Linked\MainViewModel.cs" />
+    <Compile Include="..\MyApp.WinUI\UiAbstractions.cs" Link="Linked\UiAbstractions.cs" />
+    <Compile Include="..\..\..\generated\windows\*.cs" Link="Generated\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

@@ -15,12 +15,7 @@
     <!-- Unpackaged, self-contained Windows App SDK: runs with plain F5 / dotnet run. -->
     <WindowsPackageType>None</WindowsPackageType>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
-    <!-- Required by the uniffi-bindgen-cs generated P/Invoke code. -->
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Nullable>enable</Nullable>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <NuGetAudit>true</NuGetAudit>
-    <NuGetAuditMode>all</NuGetAuditMode>
+    <!-- Nullable, warnings-as-errors, analyzers and NuGet audit: ../Directory.Build.props -->
   </PropertyGroup>
 
   <ItemGroup>

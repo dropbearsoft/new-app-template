@@ -1,19 +1,22 @@
 package com.example.myapp
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -22,11 +25,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import uniffi.app_core.SessionSnapshot
+import uniffi.app_core.SessionStatus
 import androidx.window.core.layout.WindowSizeClass
 
 /**
@@ -36,7 +41,7 @@ import androidx.window.core.layout.WindowSizeClass
 @Composable
 fun MainScreen(viewModel: AppViewModel) {
     val state by viewModel.state.collectAsState()
-    val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
+    val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
     val isWide = windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
     MainContent(
         state = state,
@@ -93,14 +98,28 @@ private fun StatusCard(snapshot: SessionSnapshot, modifier: Modifier = Modifier)
                 color = if (snapshot.isConnected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.testTag("connectionState").semantics { liveRegion = LiveRegionMode.Polite },
             )
-            LabeledValue(stringResource(R.string.label_status), snapshot.statusMessage, "statusMessage")
+            LabeledValue(stringResource(R.string.label_status), stringResource(snapshot.status.labelRes()), "statusMessage")
             LabeledValue(stringResource(R.string.label_ticks), snapshot.tickCount.toString(), "tickCount")
             LabeledValue(stringResource(R.string.label_user), snapshot.userId, "userId")
         }
     }
 }
 
-/** Error text plus Connect/Disconnect buttons, disabled while an action runs. */
+/**
+ * Localized label for a core status. The Rust core sends a typed code, never
+ * user-facing copy, so all wording lives in string resources.
+ */
+@StringRes
+internal fun SessionStatus.labelRes(): Int = when (this) {
+    SessionStatus.IDLE -> R.string.status_idle
+    SessionStatus.CONNECTED -> R.string.status_connected
+    SessionStatus.DISCONNECTED -> R.string.status_disconnected
+}
+
+/**
+ * Error text plus Connect/Disconnect buttons, disabled (with a progress
+ * indicator) while an action runs.
+ */
 @Composable
 private fun Controls(state: UiState, onConnect: () -> Unit, onDisconnect: () -> Unit) {
     Column(
@@ -125,6 +144,12 @@ private fun Controls(state: UiState, onConnect: () -> Unit, onDisconnect: () -> 
                 enabled = !state.isBusy && state.snapshot.isConnected,
                 modifier = Modifier.testTag("disconnectButton"),
             ) { Text(stringResource(R.string.action_disconnect)) }
+        }
+        if (state.isBusy) {
+            val busyLabel = stringResource(R.string.busy_indicator)
+            CircularProgressIndicator(
+                modifier = Modifier.size(24.dp).testTag("busyIndicator").semantics { contentDescription = busyLabel },
+            )
         }
     }
 }

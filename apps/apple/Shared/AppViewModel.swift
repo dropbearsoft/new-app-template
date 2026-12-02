@@ -34,7 +34,7 @@ final class AppViewModel {
             userId: userId,
             isConnected: false,
             tickCount: 0,
-            statusMessage: ""
+            status: .idle
         )
     }
 

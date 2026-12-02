@@ -4,7 +4,6 @@ using System.Threading.Tasks;
 using AppCore;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.UI.Dispatching;
 
 namespace MyApp.WinUI;
 
@@ -15,33 +14,39 @@ namespace MyApp.WinUI;
 /// <c>internal</c> because uniffi-bindgen-cs emits <c>internal</c> types and
 /// this class implements the generated <see cref="StateObserver"/>.
 /// Record properties are PascalCase in uniffi-bindgen-cs v0.12
-/// (<c>snapshot.TickCount</c>, <c>snapshot.StatusMessage</c>, ...).
+/// (<c>snapshot.TickCount</c>, <c>snapshot.Status</c>, ...).
+/// Depends only on <see cref="IUiDispatcher"/> and <see cref="ILocalizer"/>,
+/// not on WinUI, so it is unit-tested cross-platform in MyApp.WinUI.Tests.
 /// </remarks>
 internal sealed partial class MainViewModel : ObservableObject, StateObserver, IDisposable
 {
     private readonly IAppEngine _engine;
-    private readonly DispatcherQueue _dispatcherQueue;
+    private readonly IUiDispatcher _dispatcher;
+    private readonly ILocalizer _localizer;
     private bool _disposed;
 
     /// <summary>Creates the ViewModel.</summary>
     /// <param name="engine">Rust engine (or a fake implementing the generated interface).</param>
     /// <param name="userId">Shown until the engine's first snapshot arrives.</param>
-    /// <param name="dispatcherQueue">UI-thread queue; Rust callbacks are marshalled onto it.</param>
-    public MainViewModel(IAppEngine engine, string userId, DispatcherQueue dispatcherQueue)
+    /// <param name="dispatcher">UI-thread queue; Rust callbacks are marshalled onto it.</param>
+    /// <param name="localizer">Source of all user-facing text.</param>
+    public MainViewModel(IAppEngine engine, string userId, IUiDispatcher dispatcher, ILocalizer localizer)
     {
         _engine = engine;
-        _dispatcherQueue = dispatcherQueue;
+        _dispatcher = dispatcher;
+        _localizer = localizer;
         UserId = userId;
-        StatusMessage = string.Empty;
+        Status = SessionStatus.Idle;
     }
 
     /// <summary>User the session belongs to.</summary>
     [ObservableProperty]
     public partial string UserId { get; set; }
 
-    /// <summary>Short status code from the Rust core.</summary>
+    /// <summary>Typed lifecycle state from the Rust core.</summary>
     [ObservableProperty]
-    public partial string StatusMessage { get; set; }
+    [NotifyPropertyChangedFor(nameof(StatusText))]
+    public partial SessionStatus Status { get; set; }
 
     /// <summary>Whether the heartbeat loop is running.</summary>
     [ObservableProperty]
@@ -65,7 +70,19 @@ internal sealed partial class MainViewModel : ObservableObject, StateObserver, I
     public partial string? ErrorMessage { get; set; }
 
     /// <summary>Text (not just color) describing the connection state.</summary>
-    public string ConnectionText => IsConnected ? "Connected" : "Disconnected";
+    public string ConnectionText =>
+        _localizer.GetString(IsConnected ? ResourceKeys.ConnectionConnected : ResourceKeys.ConnectionDisconnected);
+
+    /// <summary>Localized label for <see cref="Status"/>; the core sends codes, never copy.</summary>
+    public string StatusText => _localizer.GetString(Status switch
+    {
+        SessionStatus.Connected => ResourceKeys.StatusConnected,
+        SessionStatus.Disconnected => ResourceKeys.StatusDisconnected,
+        _ => ResourceKeys.StatusIdle,
+    });
+
+    /// <summary>Localized window title.</summary>
+    public string WindowTitle => _localizer.GetString(ResourceKeys.WindowTitle);
 
     /// <summary><see cref="TickCount"/> formatted for display.</summary>
     public string TickCountText => TickCount.ToString("N0", CultureInfo.CurrentCulture);
@@ -84,7 +101,7 @@ internal sealed partial class MainViewModel : ObservableObject, StateObserver, I
     {
         // Intentionally ignored: TryEnqueue returns false only once the window's
         // queue has shut down, when there is no UI left to update.
-        _ = _dispatcherQueue.TryEnqueue(() => Apply(snapshot));
+        _ = _dispatcher.TryEnqueue(() => Apply(snapshot));
     }
 
     /// <summary>
@@ -106,7 +123,7 @@ internal sealed partial class MainViewModel : ObservableObject, StateObserver, I
     private void Apply(SessionSnapshot snapshot)
     {
         UserId = snapshot.UserId;
-        StatusMessage = snapshot.StatusMessage;
+        Status = snapshot.Status;
         IsConnected = snapshot.IsConnected;
         TickCount = snapshot.TickCount;
     }
@@ -126,8 +143,9 @@ internal sealed partial class MainViewModel : ObservableObject, StateObserver, I
     private bool CanDisconnect() => !IsBusy && IsConnected;
 
     /// <summary>
-    /// Runs an engine call with busy/error bookkeeping. Typed core errors map
-    /// to a generic message; their details are diagnostics and are not shown or logged.
+    /// Runs an engine call with busy/error bookkeeping. Typed core errors and
+    /// unexpected internal errors both map to a generic localized message;
+    /// details are diagnostics and are not shown or logged (may hold user data).
     /// </summary>
     private async Task RunAsync(Func<Task> action)
     {
@@ -137,10 +155,14 @@ internal sealed partial class MainViewModel : ObservableObject, StateObserver, I
         {
             await action();
         }
-        catch (CoreException)
+        // UI boundary: any failure, typed or not, must become the generic
+        // message rather than crash the app from an async command.
+#pragma warning disable CA1031 // allow: catch-all is intentional here (see above)
+        catch (Exception)
         {
-            ErrorMessage = "Something went wrong. Please try again.";
+            ErrorMessage = _localizer.GetString(ResourceKeys.GenericError);
         }
+#pragma warning restore CA1031
         finally
         {
             IsBusy = false;
