@@ -112,6 +112,10 @@ jobs:
         with:
           tool: just
       - run: cargo install uniffi-bindgen-cs --git https://github.com/NordSecurity/uniffi-bindgen-cs --tag v0.12.0+v0.32.0 --locked
+      # Runs under Windows PowerShell 5.1, the shell `just` uses on Windows.
+      - name: Check Windows prerequisites
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\check-windows-prereqs.ps1 -SkipAndroid
       - run: just build-windows
       # Restore runs the NuGet audit (NuGetAuditMode=all, warnings as errors).
       - run: dotnet build apps/windows/MyApp.WinUI/MyApp.WinUI.csproj -c Release -p:Platform=x64

@@ -24,6 +24,13 @@ On macOS, audit everything (read-only) with:
 scripts/check-mac-prereqs.sh
 ```
 
+On Windows, run the equivalent from PowerShell (add `-SkipAndroid` to check
+only the Rust + WinUI toolchain):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\check-windows-prereqs.ps1
+```
+
 ```bash
 just test
 ```

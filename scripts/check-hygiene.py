@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MAX_LINES = 500
-SOURCE_EXTS = {".rs", ".swift", ".kt", ".kts", ".cs", ".py", ".sh", ".xaml"}
+SOURCE_EXTS = {".rs", ".swift", ".kt", ".kts", ".cs", ".py", ".sh", ".ps1", ".xaml"}
 
 # Generated or vendored code is never checked (and never hand-edited).
 GENERATED_PREFIXES = (
