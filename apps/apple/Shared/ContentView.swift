@@ -1,0 +1,90 @@
+import AppCore
+import SwiftUI
+
+/// Main screen shared by iOS and macOS: live session status plus
+/// Connect/Disconnect controls.
+struct ContentView: View {
+    /// Injected by the app shell; `@Observable` needs no property wrapper here.
+    let viewModel: AppViewModel
+
+    var body: some View {
+        VStack(spacing: 24) {
+            Text("MyApp")
+                .font(.largeTitle.bold())
+                .accessibilityAddTraits(.isHeader)
+
+            StatusCard(snapshot: viewModel.snapshot)
+
+            if let errorMessage = viewModel.errorMessage {
+                Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.red)
+                    .accessibilityIdentifier("errorMessage")
+            }
+
+            ControlButtons(viewModel: viewModel)
+        }
+        .padding(32)
+        .frame(maxWidth: 480)
+        .task { viewModel.start() }
+        .onDisappear { viewModel.stop() }
+    }
+}
+
+/// Read-only presentation of a `SessionSnapshot`.
+private struct StatusCard: View {
+    let snapshot: SessionSnapshot
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            // Icon *and* text so state never relies on color alone.
+            Label(
+                snapshot.isConnected ? "Connected" : "Disconnected",
+                systemImage: snapshot.isConnected ? "bolt.horizontal.circle.fill" : "bolt.slash.circle"
+            )
+            .foregroundStyle(snapshot.isConnected ? .green : .secondary)
+            .font(.headline)
+            .accessibilityIdentifier("connectionState")
+
+            LabeledContent("Status", value: snapshot.statusMessage)
+                .accessibilityIdentifier("statusMessage")
+
+            LabeledContent("Ticks") {
+                Text(snapshot.tickCount, format: .number)
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+            }
+            .accessibilityIdentifier("tickCount")
+
+            LabeledContent("User", value: snapshot.userId)
+                .accessibilityIdentifier("userId")
+        }
+        .padding()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
+        .accessibilityElement(children: .contain)
+    }
+}
+
+/// Connect/Disconnect buttons, disabled while an action is in flight.
+private struct ControlButtons: View {
+    let viewModel: AppViewModel
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Button("Connect") {
+                Task { await viewModel.connect() }
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(viewModel.isBusy || viewModel.snapshot.isConnected)
+            .accessibilityIdentifier("connectButton")
+
+            Button("Disconnect") {
+                Task { await viewModel.disconnect() }
+            }
+            .buttonStyle(.bordered)
+            .disabled(viewModel.isBusy || !viewModel.snapshot.isConnected)
+            .accessibilityIdentifier("disconnectButton")
+        }
+        .controlSize(.large)
+    }
+}

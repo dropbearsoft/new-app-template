@@ -1,0 +1,21 @@
+[package]
+name = "app-core"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Platform-agnostic business logic shared by every native app via UniFFI."
+
+[lib]
+name = "app_core"
+# cdylib: Android (.so), Windows (.dll) and bindgen metadata; staticlib: Apple xcframework.
+# `lib` keeps the crate usable from `cargo test` and the bindgen binary.
+crate-type = ["cdylib", "staticlib", "lib"]
+
+[dependencies]
+uniffi = { workspace = true, features = ["tokio"] }
+tokio = { workspace = true, features = ["rt-multi-thread", "sync", "time"] }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "sync", "time", "test-util"] }

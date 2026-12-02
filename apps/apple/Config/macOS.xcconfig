@@ -1,0 +1,4 @@
+#include "Shared.xcconfig"
+PRODUCT_BUNDLE_IDENTIFIER = com.example.myapp.mac
+INFOPLIST_FILE = macOS/Info.plist
+ENABLE_HARDENED_RUNTIME = YES

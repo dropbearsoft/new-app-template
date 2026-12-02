@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="MyApp.WinUI.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="MyApp">
+
+    <StackPanel
+        MaxWidth="480"
+        Padding="32"
+        HorizontalAlignment="Center"
+        VerticalAlignment="Center"
+        Spacing="16">
+
+        <TextBlock
+            AutomationProperties.HeadingLevel="Level1"
+            Style="{StaticResource TitleLargeTextBlockStyle}"
+            Text="MyApp" />
+
+        <Border
+            Padding="16"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="8">
+            <StackPanel Spacing="8">
+                <!-- Text, not only color, conveys the connection state. -->
+                <TextBlock
+                    AutomationProperties.AutomationId="connectionState"
+                    AutomationProperties.LiveSetting="Polite"
+                    Style="{StaticResource SubtitleTextBlockStyle}"
+                    Text="{x:Bind ViewModel.ConnectionText, Mode=OneWay}" />
+                <TextBlock AutomationProperties.AutomationId="statusMessage">
+                    <Run Text="Status: " /><Run Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" />
+                </TextBlock>
+                <TextBlock AutomationProperties.AutomationId="tickCount">
+                    <Run Text="Ticks: " /><Run Text="{x:Bind ViewModel.TickCountText, Mode=OneWay}" />
+                </TextBlock>
+                <TextBlock AutomationProperties.AutomationId="userId">
+                    <Run Text="User: " /><Run Text="{x:Bind ViewModel.UserId, Mode=OneWay}" />
+                </TextBlock>
+            </StackPanel>
+        </Border>
+
+        <TextBlock
+            AutomationProperties.AutomationId="errorMessage"
+            Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+            Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+            TextWrapping="Wrap"
+            Visibility="{x:Bind ViewModel.HasError, Mode=OneWay}" />
+
+        <StackPanel Orientation="Horizontal" Spacing="16">
+            <Button
+                AutomationProperties.AutomationId="connectButton"
+                Command="{x:Bind ViewModel.ConnectCommand}"
+                Content="Connect"
+                Style="{StaticResource AccentButtonStyle}" />
+            <Button
+                AutomationProperties.AutomationId="disconnectButton"
+                Command="{x:Bind ViewModel.DisconnectCommand}"
+                Content="Disconnect" />
+        </StackPanel>
+    </StackPanel>
+</Window>

@@ -1,0 +1,12 @@
+# Deterministic module / package names for every generated binding.
+
+[bindings.swift]
+cdylib_name = "app_core"
+
+[bindings.kotlin]
+package_name = "uniffi.app_core"
+cdylib_name = "app_core"
+
+[bindings.csharp]
+namespace = "AppCore"
+cdylib_name = "app_core"

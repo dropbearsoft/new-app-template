@@ -1,0 +1,7 @@
+{
+  "profiles": {
+    "MyApp.WinUI (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

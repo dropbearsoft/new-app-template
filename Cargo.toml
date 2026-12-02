@@ -1,0 +1,20 @@
+[workspace]
+resolver = "2"
+members = ["crates/app-core", "crates/uniffi-bindgen"]
+
+[workspace.package]
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+# Keep `uniffi` on 0.32.x: `uniffi-bindgen-cs` v0.12.0+v0.32.0 only understands
+# metadata produced by this exact minor version.
+uniffi = "0.32"
+tokio = "1"
+thiserror = "2"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = "debuginfo"

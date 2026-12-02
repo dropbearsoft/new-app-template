@@ -1,0 +1,64 @@
+# XcodeGen manifest (2.44+). Generated MyApp.xcodeproj is git-ignored:
+#   just gen-xcode
+name: MyApp
+options:
+  bundleIdPrefix: com.example
+  # Synced folders: Xcode tracks added/deleted files itself, so XcodeGen only
+  # needs re-running when this manifest changes.
+  defaultSourceDirectoryType: syncedFolder
+  deploymentTarget:
+    iOS: "17.0"
+    macOS: "14.0"
+
+packages:
+  CorePackage:
+    path: CorePackage
+
+targets:
+  MyApp-iOS:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    configFiles:
+      Debug: Config/iOS.xcconfig
+      Release: Config/iOS.xcconfig
+    sources:
+      - Shared
+      - iOS
+    dependencies:
+      - package: CorePackage
+        product: AppCore
+
+  MyApp-macOS:
+    type: application
+    platform: macOS
+    deploymentTarget: "14.0"
+    configFiles:
+      Debug: Config/macOS.xcconfig
+      Release: Config/macOS.xcconfig
+    sources:
+      - Shared
+      - macOS
+    dependencies:
+      - package: CorePackage
+        product: AppCore
+
+schemes:
+  MyApp-iOS:
+    shared: true
+    build:
+      targets:
+        MyApp-iOS: all
+    run:
+      config: Debug
+    archive:
+      config: Release
+  MyApp-macOS:
+    shared: true
+    build:
+      targets:
+        MyApp-macOS: all
+    run:
+      config: Debug
+    archive:
+      config: Release
