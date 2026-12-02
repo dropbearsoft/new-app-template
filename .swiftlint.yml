@@ -1,0 +1,46 @@
+# SwiftLint: strict anti-bloat and safety rules (run via `just check`).
+included:
+  - apps/apple/Shared
+  - apps/apple/iOS
+  - apps/apple/macOS
+  - apps/apple/Tests
+  - apps/apple/CorePackage/Package.swift
+excluded:
+  - apps/apple/CorePackage/Sources/AppCore/Generated
+
+disabled_rules:
+  # Trailing commas are idiomatic in Swift 6 (cleaner diffs, Package.swift style).
+  - trailing_comma
+  - identifier_name
+  - opening_brace
+  - nesting
+
+opt_in_rules:
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - empty_count
+  - redundant_nil_coalescing
+  - sorted_first_last
+  - toggle_bool
+
+# Run by `swiftlint analyze` (needs a compiler log).
+analyzer_rules:
+  - unused_import
+
+file_length:
+  warning: 500
+  error: 500
+function_body_length:
+  warning: 80
+  error: 80
+cyclomatic_complexity:
+  warning: 20
+  error: 20
+line_length:
+  warning: 160
+  error: 200
+  ignores_comments: true
+  ignores_urls: true
+force_cast: error
+force_try: error
+force_unwrapping: error

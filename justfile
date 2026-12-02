@@ -12,6 +12,56 @@ default:
 test:
     cargo test --workspace
 
+# Fast local gate: formatting, clippy, hygiene rules, SwiftLint, shellcheck.
+check:
+    cargo fmt --all --check
+    cargo clippy --workspace --all-targets -- -D warnings
+    python3 scripts/check-hygiene.py
+    swiftlint lint --strict --quiet
+    shellcheck scripts/*.sh .githooks/pre-commit
+
+# Supply chain and secrets: cargo-deny, NuGet audit, gitleaks.
+security:
+    scripts/check-security.sh
+
+# Rust core coverage gate (default: at least 90% of lines).
+coverage min="90":
+    scripts/coverage.sh {{min}}
+
+# Install the repository's Git hooks (secrets, hygiene, fmt) for this clone.
+install-hooks:
+    git config core.hooksPath .githooks
+
+# Generate C# bindings from the host library so the Windows ViewModel tests run off Windows.
+[unix]
+bindings-csharp:
+    cargo build -p app-core --release
+    uniffi-bindgen-cs --library target/release/libapp_core.{{ if os() == "macos" { "dylib" } else { "so" } }} --config crates/app-core/uniffi.toml --out-dir generated/windows
+
+# Apple: hosted unit tests on macOS (Debug and Release) and the XCUITest flow on the iOS Simulator.
+[macos]
+test-apple simulator="iPhone 17 Pro":
+    xcodebuild test -project apps/apple/MyApp.xcodeproj -scheme MyApp-macOS -destination 'platform=macOS' -configuration Debug CODE_SIGN_IDENTITY=- -quiet
+    xcodebuild test -project apps/apple/MyApp.xcodeproj -scheme MyApp-macOS -destination 'platform=macOS' -configuration Release ENABLE_TESTABILITY=YES CODE_SIGN_IDENTITY=- -quiet
+    xcodebuild test -project apps/apple/MyApp.xcodeproj -scheme MyApp-iOS -destination 'platform=iOS Simulator,name={{simulator}}' CODE_SIGN_IDENTITY=- -quiet
+
+# Android: unit tests (debug + release), strict lint and the release build.
+[working-directory: 'apps/android']
+test-android:
+    ./gradlew testDebugUnitTest testReleaseUnitTest lintDebug lintRelease assembleRelease
+
+# Android: Compose UI test on a running emulator or connected device.
+[working-directory: 'apps/android']
+test-android-ui:
+    ./gradlew connectedDebugAndroidTest
+
+# Windows ViewModel tests (any OS; needs generated C# bindings) in Debug and Release.
+# Runs inside apps/windows so its global.json (SDK pin + MTP test runner) applies.
+[working-directory: 'apps/windows/MyApp.WinUI.Tests']
+test-windows:
+    dotnet test -c Debug
+    dotnet test -c Release
+
 # Build the Rust core for Apple targets, generate Swift bindings and the xcframework.
 [macos]
 build-apple:

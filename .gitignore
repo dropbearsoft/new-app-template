@@ -31,3 +31,9 @@ obj/
 # Environment
 .env
 .DS_Store
+
+# Test and coverage output
+**/TestResults/
+*.cobertura.xml
+*.profraw
+lcov.info

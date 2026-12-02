@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Pre-commit gate: staged secrets, hygiene rules and Rust formatting.
+# Installed by `just install-hooks` (sets core.hooksPath to .githooks).
+set -euo pipefail
+
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:/opt/local/bin:$PATH"
+root="$(git rev-parse --show-toplevel)"
+cd "$root"
+
+gitleaks protect --staged --no-banner --redact
+python3 scripts/check-hygiene.py
+cargo fmt --all --check

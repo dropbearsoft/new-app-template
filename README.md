@@ -85,6 +85,45 @@ just build-windows
 dotnet build apps/windows/MyApp.WinUI -p:Platform=x64
 ```
 
+## Tests and quality gates
+
+Run `just install-hooks` once per clone: the pre-commit hook blocks staged
+secrets, hygiene violations and unformatted Rust.
+
+```bash
+just check
+```
+
+```bash
+just security
+```
+
+```bash
+just coverage
+```
+
+```bash
+just test-apple
+```
+
+```bash
+just test-android
+```
+
+```bash
+just test-windows
+```
+
+`just test-windows` runs anywhere once C# bindings exist (`just build-windows`
+on Windows, `just bindings-csharp` on macOS/Linux). The Android Compose UI
+test needs a running emulator: `just test-android-ui`. CI
+(`.github/workflows/ci.yml`) runs every gate on all three platforms, including
+the full WinUI build on `windows-latest`.
+
+**Release builds have no identity.** The `demo-user` placeholder exists only
+in Debug builds; in Release the user id is empty and `connect` fails with
+`InvalidInput` until you wire real authentication into each composition root.
+
 ## Dependency pins
 
 `uniffi` stays on 0.32.x until `uniffi-bindgen-cs` ships a release for a newer
