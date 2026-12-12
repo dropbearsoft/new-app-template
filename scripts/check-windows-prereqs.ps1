@@ -40,7 +40,7 @@ $script:Hints = New-Object System.Collections.Generic.List[string]
 $MinWindowsBuild = 17763
 # uniffi-bindgen-cs release line that matches UniFFI 0.32 (see README).
 $BindgenCsVersion = '0.12.'
-$BindgenCsInstall = 'cargo install uniffi-bindgen-cs --git https://github.com/NordSecurity/uniffi-bindgen-cs --tag v0.12.0+v0.32.0 --locked'
+$BindgenCsInstall = 'cargo install uniffi-bindgen-cs --git https://github.com/NordSecurity/uniffi-bindgen-cs --tag v0.12.1+v0.32.2 --locked'
 
 # Make rustup/cargo tools detectable even if this shell's PATH predates their
 # install; only this process's PATH changes, never the user's settings.

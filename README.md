@@ -81,7 +81,7 @@ Needs the .NET 11 SDK and Visual Studio with the WinUI application workload, the
 `x86_64-pc-windows-msvc` Rust target and the C# generator matching UniFFI 0.32:
 
 ```bash
-cargo install uniffi-bindgen-cs --git https://github.com/NordSecurity/uniffi-bindgen-cs --tag v0.12.0+v0.32.0
+cargo install uniffi-bindgen-cs --git https://github.com/NordSecurity/uniffi-bindgen-cs --tag v0.12.1+v0.32.2
 ```
 
 ```bash
@@ -134,7 +134,7 @@ in Debug builds; in Release the user id is empty and `connect` fails with
 ## Dependency pins
 
 `uniffi` stays on 0.32.x until `uniffi-bindgen-cs` ships a release for a newer
-UniFFI (its tag names the supported version, e.g. `v0.12.0+v0.32.0`); bumping
+UniFFI (its tag names the supported version, e.g. `v0.12.1+v0.32.2`); bumping
 the core alone breaks the Windows bindings.
 
 ## After changing the Rust API
