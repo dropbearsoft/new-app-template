@@ -62,7 +62,7 @@ private struct StatusCard: View {
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
+        .cardBackground()
         .accessibilityElement(children: .contain)
     }
 }
@@ -73,25 +73,27 @@ private struct ControlButtons: View {
     let viewModel: AppViewModel
 
     var body: some View {
-        HStack(spacing: 16) {
-            Button("Connect") {
-                Task { await viewModel.connect() }
-            }
-            .buttonStyle(.borderedProminent)
-            .disabled(viewModel.isBusy || viewModel.snapshot.isConnected)
-            .accessibilityIdentifier("connectButton")
+        GlassGroup(spacing: 16) {
+            HStack(spacing: 16) {
+                Button("Connect") {
+                    Task { await viewModel.connect() }
+                }
+                .primaryButtonStyle()
+                .disabled(viewModel.isBusy || viewModel.snapshot.isConnected)
+                .accessibilityIdentifier("connectButton")
 
-            Button("Disconnect") {
-                Task { await viewModel.disconnect() }
-            }
-            .buttonStyle(.bordered)
-            .disabled(viewModel.isBusy || !viewModel.snapshot.isConnected)
-            .accessibilityIdentifier("disconnectButton")
+                Button("Disconnect") {
+                    Task { await viewModel.disconnect() }
+                }
+                .secondaryButtonStyle()
+                .disabled(viewModel.isBusy || !viewModel.snapshot.isConnected)
+                .accessibilityIdentifier("disconnectButton")
 
-            if viewModel.isBusy {
-                ProgressView()
-                    .accessibilityLabel("Working")
-                    .accessibilityIdentifier("busyIndicator")
+                if viewModel.isBusy {
+                    ProgressView()
+                        .accessibilityLabel("Working")
+                        .accessibilityIdentifier("busyIndicator")
+                }
             }
         }
         .controlSize(.large)
