@@ -7,8 +7,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -16,7 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -32,33 +32,30 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import uniffi.app_core.SessionSnapshot
 import uniffi.app_core.SessionStatus
-import androidx.window.core.layout.WindowSizeClass
 
 /**
- * Stateful entry: collects [AppViewModel.state], picks a layout from the
- * Material 3 Adaptive window size class, and forwards events.
+ * Stateful Home entry: collects [AppViewModel.state] and forwards events.
+ *
+ * @param onOpenAbout navigates to the About destination (Navigation 3).
  */
 @Composable
-fun MainScreen(viewModel: AppViewModel) {
+fun MainScreen(viewModel: AppViewModel, onOpenAbout: () -> Unit) {
     val state by viewModel.state.collectAsState()
-    val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
-    val isWide = windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
     MainContent(
         state = state,
-        isWide = isWide,
         onConnect = viewModel::connect,
         onDisconnect = viewModel::disconnect,
+        onOpenAbout = onOpenAbout,
     )
 }
 
 /**
- * Stateless, previewable/testable content.
- *
- * @param isWide true on medium+ widths (tablets, foldables, landscape): the
- *   status card and the controls are laid out side by side instead of stacked.
+ * Stateless, previewable/testable content. Layout adaptivity (side-by-side
+ * panes on wide windows) comes from the list-detail scene in [AppNavigation];
+ * the content itself is capped at a readable width.
  */
 @Composable
-fun MainContent(state: UiState, isWide: Boolean, onConnect: () -> Unit, onDisconnect: () -> Unit) {
+fun MainContent(state: UiState, onConnect: () -> Unit, onDisconnect: () -> Unit, onOpenAbout: () -> Unit) {
     Scaffold { padding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
@@ -70,17 +67,10 @@ fun MainContent(state: UiState, isWide: Boolean, onConnect: () -> Unit, onDiscon
                 style = MaterialTheme.typography.headlineLarge,
                 modifier = Modifier.semantics { heading() },
             )
-            if (isWide) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(32.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    StatusCard(state.snapshot, Modifier.widthIn(max = 420.dp))
-                    Controls(state, onConnect, onDisconnect)
-                }
-            } else {
-                StatusCard(state.snapshot, Modifier.fillMaxWidth())
-                Controls(state, onConnect, onDisconnect)
+            StatusCard(state.snapshot, Modifier.fillMaxWidth().widthIn(max = 480.dp))
+            Controls(state, onConnect, onDisconnect)
+            TextButton(onClick = onOpenAbout, modifier = Modifier.testTag("aboutButton")) {
+                Text(stringResource(R.string.action_about))
             }
         }
     }

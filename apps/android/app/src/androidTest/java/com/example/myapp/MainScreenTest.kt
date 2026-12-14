@@ -1,5 +1,6 @@
 package com.example.myapp
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -38,5 +39,19 @@ class MainScreenTest {
         compose.waitUntil(5_000) { compose.onAllNodes(status and hasText("Disconnected", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("connectButton").assertIsEnabled()
         compose.onNodeWithTag("userId").assertIsDisplayed()
+    }
+
+    @Test
+    fun aboutOpensThroughNavigation3AndCloses() {
+        val aboutTitle = hasTestTag("aboutTitle")
+        compose.onAllNodes(aboutTitle).assertCountEquals(0)
+
+        compose.onNodeWithTag("aboutButton").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodes(aboutTitle).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("aboutVersion").assertIsDisplayed()
+
+        compose.onNodeWithTag("closeAboutButton").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodes(aboutTitle).fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithTag("connectButton").assertIsDisplayed()
     }
 }

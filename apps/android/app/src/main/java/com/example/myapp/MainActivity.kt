@@ -19,8 +19,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
-                // Activity-scoped ViewModel from Koin; survives configuration changes.
-                MainScreen(koinViewModel<AppViewModel>())
+                // Activity-scoped ViewModel from Koin; survives configuration
+                // changes and is shared by every Navigation 3 destination.
+                AppNavigation(koinViewModel<AppViewModel>())
             }
         }
     }

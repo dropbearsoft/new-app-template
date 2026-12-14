@@ -6,7 +6,7 @@ One Rust business-logic crate (`crates/app-core`) exported with
 | Platform | UI | Bindings |
 | --- | --- | --- |
 | iOS 17+ / macOS 14+ | SwiftUI (`apps/apple`) | Swift via local `uniffi-bindgen` → `AppCoreFFI.xcframework` |
-| Android 8.0+ (API 26) | Jetpack Compose + Material 3 Adaptive, Koin DI (`apps/android`) | Kotlin via local `uniffi-bindgen` + JNA |
+| Android 8.0+ (API 26) | Jetpack Compose + Material 3 Adaptive + Navigation 3 (list-detail), Koin DI (`apps/android`) | Kotlin via local `uniffi-bindgen` + JNA |
 | Windows 10 1809+ | WinUI 3 on .NET 11 (`apps/windows`) | C# via `uniffi-bindgen-cs` 0.12 |
 
 `AppEngine.connect()` starts a background Tokio task that pushes a
