@@ -142,3 +142,9 @@ the core alone breaks the Windows bindings.
 Any change to an `#[uniffi::export]` item requires rerunning the matching
 `just build-*` recipe(s) and updating the Swift, Kotlin and C# call sites.
 See `AGENTS.md` for the full guardrails.
+
+## License
+
+[MIT No Attribution](LICENSE) (MIT-0): use, change and ship apps built from
+this template without keeping a copyright notice. Third-party dependencies
+keep their own licences.
